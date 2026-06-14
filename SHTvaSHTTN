@@ -1,0 +1,706 @@
+import collections 
+import collections.abc
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN
+from pptx.enum.shapes import MSO_SHAPE
+
+# ---------------------------------------------------------------------------
+# 1. KHỞI TẠO BÀI TRÌNH CHIẾU & ĐỊNH NGHĨA HẰNG SỐ MÀU SẮC / FONT
+# ---------------------------------------------------------------------------
+prs = Presentation()
+# Thiết lập tỉ lệ màn hình rộng chuẩn 16:9 (13.33 x 7.5 inches)
+prs.slide_width = Inches(13.33)
+prs.slide_height = Inches(7.5)
+
+# Bảng màu chủ đạo (Warm Clinical Theme)
+COLOR_NAVY = RGBColor(15, 44, 89)     # Xanh Navy đậm (#0F2C59) - màu chủ đạo
+COLOR_ROSE = RGBColor(225, 29, 72)    # Đỏ hồng Rose (#E11D48) - màu nhấn
+COLOR_SLATE = RGBColor(71, 85, 105)   # Xám phiến đá (#475569) - màu chữ phụ
+COLOR_CREAM = RGBColor(250, 248, 245) # Kem ấm (#FAF8F5) - màu nền
+COLOR_WHITE = RGBColor(255, 255, 255) # Trắng tinh khiết
+
+FONT_TITLE = "Georgia"
+FONT_BODY = "Arial"
+
+# ---------------------------------------------------------------------------
+# CÁC HÀM BỔ TRỢ ĐỂ THIẾT KẾ SLIDE NHANH CHÓNG
+# ---------------------------------------------------------------------------
+def set_slide_background(slide, color):
+    """Thiết lập màu nền cho slide."""
+    background = slide.background
+    fill = background.fill
+    fill.solid()
+    fill.fore_color.rgb = color
+
+def add_header(slide, title_text):
+    """Thêm tiêu đề chuẩn cho slide nội dung."""
+    # Vạch đỏ hồng tạo điểm nhấn bên trái tiêu đề
+    accent_bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(0.8), Inches(0.6), Inches(0.08), Inches(0.6)
+    )
+    accent_bar.fill.solid()
+    accent_bar.fill.fore_color.rgb = COLOR_ROSE
+    accent_bar.line.fill.background() # Không viền
+    
+    # Hộp thoại tiêu đề
+    title_box = slide.shapes.add_textbox(Inches(1.0), Inches(0.5), Inches(11.5), Inches(0.8))
+    tf = title_box.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
+    
+    p = tf.paragraphs[0]
+    p.text = title_text
+    p.font.name = FONT_TITLE
+    p.font.size = Pt(32)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_NAVY
+
+# ---------------------------------------------------------------------------
+# SLIDE 1: TITLE SLIDE (Slide mở đầu)
+# ---------------------------------------------------------------------------
+slide_layout = prs.slide_layouts[6] # Trống hoàn toàn
+slide1 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide1, COLOR_CREAM)
+
+# Hộp văn bản trung tâm
+title_box = slide1.shapes.add_textbox(Inches(1.0), Inches(2.0), Inches(11.33), Inches(4.0))
+tf = title_box.text_frame
+tf.word_wrap = True
+
+# Tên báo cáo phụ (Small Caps)
+p_sub_top = tf.paragraphs[0]
+p_sub_top.text = "BÁO CÁO KHOA HỌC & SINH HỌC PHÁT TRIỂN"
+p_sub_top.font.name = FONT_BODY
+p_sub_top.font.size = Pt(13)
+p_sub_top.font.bold = True
+p_sub_top.font.color.rgb = COLOR_ROSE
+p_sub_top.alignment = PP_ALIGN.CENTER
+p_sub_top.space_after = Pt(24)
+
+# Tiêu đề chính
+p_main = tf.add_paragraph()
+p_main.text = "Hành Trình Kỳ Diệu Của Sự Sống"
+p_main.font.name = FONT_TITLE
+p_main.font.size = Pt(54)
+p_main.font.bold = True
+p_main.font.color.rgb = COLOR_NAVY
+p_main.alignment = PP_ALIGN.CENTER
+p_main.space_after = Pt(14)
+
+# Phụ đề
+p_sub = tf.add_paragraph()
+p_sub.text = "Khám phá quá trình thụ tinh và sự phát triển của thai nhi"
+p_sub.font.name = FONT_BODY
+p_sub.font.size = Pt(18)
+p_sub.font.italic = True
+p_sub.font.color.rgb = COLOR_SLATE
+p_sub.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 2: SECTION TITLE 1 (Giai đoạn thụ tinh)
+# ---------------------------------------------------------------------------
+slide2 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide2, COLOR_NAVY)
+
+sec1_box = slide2.shapes.add_textbox(Inches(1.5), Inches(2.5), Inches(10.33), Inches(3.0))
+tf_sec1 = sec1_box.text_frame
+tf_sec1.word_wrap = True
+
+p_sec1_num = tf_sec1.paragraphs[0]
+p_sec1_num.text = "GIAI ĐOẠN 1"
+p_sec1_num.font.name = FONT_BODY
+p_sec1_num.font.size = Pt(16)
+p_sec1_num.font.bold = True
+p_sec1_num.font.color.rgb = COLOR_ROSE
+p_sec1_num.alignment = PP_ALIGN.CENTER
+p_sec1_num.space_after = Pt(12)
+
+p_sec1_title = tf_sec1.add_paragraph()
+p_sec1_title.text = "Sự Thụ Tinh - Khởi Đầu Một Sinh Mệnh"
+p_sec1_title.font.name = FONT_TITLE
+p_sec1_title.font.size = Pt(40)
+p_sec1_title.font.bold = True
+p_sec1_title.font.color.rgb = COLOR_CREAM
+p_sec1_title.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 3: TWO COLUMN TILED TEXT & IMAGE (Cuộc gặp gỡ kỳ diệu)
+# ---------------------------------------------------------------------------
+slide3 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide3, COLOR_CREAM)
+add_header(slide3, "Cuộc Gặp Gỡ Kỳ Diệu")
+
+# Cột 1: Hộp thông tin dạng thẻ ghép (Left)
+col1_left = Inches(1.0)
+col1_top = Inches(1.8)
+col1_width = Inches(5.2)
+
+# Thẻ 1
+card1 = slide3.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, col1_left, col1_top, col1_width, Inches(1.6))
+card1.fill.solid()
+card1.fill.fore_color.rgb = COLOR_WHITE
+card1.line.color.rgb = RGBColor(226, 232, 240)
+tf_c1 = card1.text_frame
+tf_c1.word_wrap = True
+tf_c1.margin_left = tf_c1.margin_right = tf_c1.margin_top = Inches(0.2)
+p_c1_t = tf_c1.paragraphs[0]
+p_c1_t.text = "Hành trình tinh binh"
+p_c1_t.font.name = FONT_TITLE
+p_c1_t.font.size = Pt(18)
+p_c1_t.font.bold = True
+p_c1_t.font.color.rgb = COLOR_ROSE
+p_c1_t.space_after = Pt(6)
+p_c1_b = tf_c1.add_paragraph()
+p_c1_b.text = "Hàng triệu tinh trùng vượt chặng đường dài đầy thử thách qua tử cung đến vòi trứng để tìm tế bào noãn."
+p_c1_b.font.name = FONT_BODY
+p_c1_b.font.size = Pt(14)
+p_c1_b.font.color.rgb = COLOR_SLATE
+
+# Thẻ 2
+card2 = slide3.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, col1_left, col1_top + Inches(1.8), col1_width, Inches(1.6))
+card2.fill.solid()
+card2.fill.fore_color.rgb = COLOR_WHITE
+card2.line.color.rgb = RGBColor(226, 232, 240)
+tf_c2 = card2.text_frame
+tf_c2.word_wrap = True
+tf_c2.margin_left = tf_c2.margin_right = tf_c2.margin_top = Inches(0.2)
+p_c2_t = tf_c2.paragraphs[0]
+p_c2_t.text = "Sự phóng noãn học"
+p_c2_t.font.name = FONT_TITLE
+p_c2_t.font.size = Pt(18)
+p_c2_t.font.bold = True
+p_c2_t.font.color.rgb = COLOR_ROSE
+p_c2_t.space_after = Pt(6)
+p_c2_b = tf_c2.add_paragraph()
+p_c2_b.text = "Mỗi tháng, một trứng chín rụng khỏi buồng trứng, chỉ tồn tại và chờ đợi được thụ tinh trong vòng 12 - 24 giờ."
+p_c2_b.font.name = FONT_BODY
+p_c2_b.font.size = Pt(14)
+p_c2_b.font.color.rgb = COLOR_SLATE
+
+# Thẻ 3
+card3 = slide3.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, col1_left, col1_top + Inches(3.6), col1_width, Inches(1.6))
+card3.fill.solid()
+card3.fill.fore_color.rgb = COLOR_WHITE
+card3.line.color.rgb = RGBColor(226, 232, 240)
+tf_c3 = card3.text_frame
+tf_c3.word_wrap = True
+tf_c3.margin_left = tf_c3.margin_right = tf_c3.margin_top = Inches(0.2)
+p_c3_t = tf_c3.paragraphs[0]
+p_c3_t.text = "Sự kết hợp hoàn hảo"
+p_c3_t.font.name = FONT_TITLE
+p_c3_t.font.size = Pt(18)
+p_c3_t.font.bold = True
+p_c3_t.font.color.rgb = COLOR_ROSE
+p_c3_t.space_after = Pt(6)
+p_c3_b = tf_c3.add_paragraph()
+p_c3_b.text = "Một tinh trùng duy nhất xuyên qua màng bảo vệ của trứng tạo thành hợp tử, hợp nhất 23 cặp nhiễm sắc thể mới."
+p_c3_b.font.name = FONT_BODY
+p_c3_b.font.size = Pt(14)
+p_c3_b.font.color.rgb = COLOR_SLATE
+
+# Cột 2: Khung giả lập đặt ảnh (Right)
+img_rect = slide3.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(6.8), Inches(1.8), Inches(5.5), Inches(5.2))
+img_rect.fill.solid()
+img_rect.fill.fore_color.rgb = RGBColor(241, 245, 249) # Màu xám sáng tượng trưng nơi chèn hình ảnh minh họa
+img_rect.line.color.rgb = COLOR_ROSE
+img_rect.line.width = Pt(3)
+tf_img = img_rect.text_frame
+tf_img.word_wrap = True
+p_img = tf_img.paragraphs[0]
+p_img.text = "[Hình ảnh minh họa:\nSự thụ tinh của tinh trùng và trứng]"
+p_img.font.name = FONT_BODY
+p_img.font.size = Pt(16)
+p_img.font.color.rgb = COLOR_NAVY
+p_img.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 4: BULLET POINTS & IMAGE (Hành trình làm tổ)
+# ---------------------------------------------------------------------------
+slide4 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide4, COLOR_CREAM)
+add_header(slide4, "Hành Trình Làm Tổ Của Phôi")
+
+# Hộp chữ Bullet bên trái
+bullets_box = slide4.shapes.add_textbox(Inches(1.0), Inches(1.8), Inches(5.8), Inches(5.0))
+tf_b = bullets_box.text_frame
+tf_b.word_wrap = True
+
+# Bullet 1
+p_b1 = tf_b.paragraphs[0]
+p_b1.text = "•  Sự phân chia liên tục"
+p_b1.font.name = FONT_TITLE
+p_b1.font.size = Pt(20)
+p_b1.font.bold = True
+p_b1.font.color.rgb = COLOR_NAVY
+p_b1_sub = tf_b.add_paragraph()
+p_b1_sub.text = "    Sau thụ tinh, hợp tử liên tục phân bào 2, 4, 8... trên đường di chuyển qua vòi trứng về phía buồng tử cung của mẹ."
+p_b1_sub.font.name = FONT_BODY
+p_b1_sub.font.size = Pt(14)
+p_b1_sub.font.color.rgb = COLOR_SLATE
+p_b1_sub.space_after = Pt(24)
+
+# Bullet 2
+p_b2 = tf_b.add_paragraph()
+p_b2.text = "•  Giai đoạn phôi nang"
+p_b2.font.name = FONT_TITLE
+p_b2.font.size = Pt(20)
+p_b2.font.bold = True
+p_b2.font.color.rgb = COLOR_NAVY
+p_b2_sub = tf_b.add_paragraph()
+p_b2_sub.text = "    Đến ngày thứ 5-6, phôi chuyển thành cấu trúc túi rỗng gọi là phôi nang, bắt đầu tiếp xúc sát lớp niêm mạc tử cung."
+p_b2_sub.font.name = FONT_BODY
+p_b2_sub.font.size = Pt(14)
+p_b2_sub.font.color.rgb = COLOR_SLATE
+p_b2_sub.space_after = Pt(24)
+
+# Bullet 3
+p_b3 = tf_b.add_paragraph()
+p_b3.text = "•  Làm tổ trong tử cung"
+p_b3.font.name = FONT_TITLE
+p_b3.font.size = Pt(20)
+p_b3.font.bold = True
+p_b3.font.color.rgb = COLOR_NAVY
+p_b3_sub = tf_b.add_paragraph()
+p_b3_sub.text = "    Phôi bám rễ sâu vào lớp nội mạc bồi bổ mạch máu của mẹ để thiết lập nhau thai và nhận dinh dưỡng thiết yếu để sống sót."
+p_b3_sub.font.name = FONT_BODY
+p_b3_sub.font.size = Pt(14)
+p_b3_sub.font.color.rgb = COLOR_SLATE
+
+# Khung ảnh bên phải
+img_rect2 = slide4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(7.4), Inches(1.8), Inches(4.9), Inches(4.8))
+img_rect2.fill.solid()
+img_rect2.fill.fore_color.rgb = RGBColor(241, 245, 249)
+img_rect2.line.color.rgb = COLOR_ROSE
+img_rect2.line.width = Pt(3)
+tf_img2 = img_rect2.text_frame
+tf_img2.word_wrap = True
+p_img2 = tf_img2.paragraphs[0]
+p_img2.text = "[Hình ảnh minh họa:\nQuá trình phôi bám rễ làm tổ]"
+p_img2.font.name = FONT_BODY
+p_img2.font.size = Pt(16)
+p_img2.font.color.rgb = COLOR_NAVY
+p_img2.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 5: SECTION TITLE 2 (Quá trình phát triển thai nhi)
+# ---------------------------------------------------------------------------
+slide5 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide5, COLOR_NAVY)
+
+sec2_box = slide5.shapes.add_textbox(Inches(1.5), Inches(2.5), Inches(10.33), Inches(3.0))
+tf_sec2 = sec2_box.text_frame
+tf_sec2.word_wrap = True
+
+p_sec2_num = tf_sec2.paragraphs[0]
+p_sec2_num.text = "GIAI ĐOẠN 2"
+p_sec2_num.font.name = FONT_BODY
+p_sec2_num.font.size = Pt(16)
+p_sec2_num.font.bold = True
+p_sec2_num.font.color.rgb = COLOR_ROSE
+p_sec2_num.alignment = PP_ALIGN.CENTER
+p_sec2_num.space_after = Pt(12)
+
+p_sec2_title = tf_sec2.add_paragraph()
+p_sec2_title.text = "9 Tháng 10 Ngày Phát Triển Liên Tục"
+p_sec2_title.font.name = FONT_TITLE
+p_sec2_title.font.size = Pt(40)
+p_sec2_title.font.bold = True
+p_sec2_title.font.color.rgb = COLOR_CREAM
+p_sec2_title.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 6: TILED TEXT WITH ICONS (Các thời kỳ chính)
+# ---------------------------------------------------------------------------
+slide6 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide6, COLOR_CREAM)
+add_header(slide6, "Các Thời Kỳ Phát Triển Chính")
+
+tile_width = Inches(3.6)
+tile_height = Inches(4.8)
+tile_top = Inches(1.8)
+
+# Thẻ 1: Tiền Phôi
+tile1 = slide6.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), tile_top, tile_width, tile_height)
+tile1.fill.solid()
+tile1.fill.fore_color.rgb = COLOR_WHITE
+tile1.line.color.rgb = COLOR_ROSE
+tile1.line.width = Pt(2)
+tf_t1 = tile1.text_frame
+tf_t1.word_wrap = True
+tf_t1.margin_left = tf_t1.margin_right = tf_t1.margin_top = Inches(0.3)
+p_t1_icon = tf_t1.paragraphs[0]
+p_t1_icon.text = "🌱"
+p_t1_icon.font.size = Pt(36)
+p_t1_icon.alignment = PP_ALIGN.CENTER
+p_t1_icon.space_after = Pt(14)
+p_t1_h = tf_t1.add_paragraph()
+p_t1_h.text = "Giai Đoạn Tiền Phôi"
+p_t1_h.font.name = FONT_TITLE
+p_t1_h.font.size = Pt(18)
+p_t1_h.font.bold = True
+p_t1_h.font.color.rgb = COLOR_NAVY
+p_t1_h.alignment = PP_ALIGN.CENTER
+p_t1_h.space_after = Pt(10)
+p_t1_b = tf_t1.add_paragraph()
+p_t1_b.text = "Từ tuần 1 - tuần 2:\nQuá trình rụng trứng, di chuyển, phân chia và định vị bám rễ vững chắc vào nội mạc tử cung mẹ."
+p_t1_b.font.name = FONT_BODY
+p_t1_b.font.size = Pt(14)
+p_t1_b.font.color.rgb = COLOR_SLATE
+p_t1_b.alignment = PP_ALIGN.CENTER
+
+# Thẻ 2: Giai Đoạn Phôi
+tile2 = slide6.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(4.85), tile_top, tile_width, tile_height)
+tile2.fill.solid()
+tile2.fill.fore_color.rgb = COLOR_WHITE
+tile2.line.color.rgb = COLOR_ROSE
+tile2.line.width = Pt(2)
+tf_t2 = tile2.text_frame
+tf_t2.word_wrap = True
+tf_t2.margin_left = tf_t2.margin_right = tf_t2.margin_top = Inches(0.3)
+p_t2_icon = tf_t2.paragraphs[0]
+p_t2_icon.text = "💓"
+p_t2_icon.font.size = Pt(36)
+p_t2_icon.alignment = PP_ALIGN.CENTER
+p_t2_icon.space_after = Pt(14)
+p_t2_h = tf_t2.add_paragraph()
+p_t2_h.text = "Giai Đoạn Phôi"
+p_t2_h.font.name = FONT_TITLE
+p_t2_h.font.size = Pt(18)
+p_t2_h.font.bold = True
+p_t2_h.font.color.rgb = COLOR_NAVY
+p_t2_h.alignment = PP_ALIGN.CENTER
+p_t2_h.space_after = Pt(10)
+p_t2_b = tf_t2.add_paragraph()
+p_t2_b.text = "Từ tuần 3 - tuần 8:\nHình thành phôi thai, biệt hóa rõ rệt tế bào để dựng hệ thống tim, thần kinh, cơ quan nội tạng chính."
+p_t2_b.font.name = FONT_BODY
+p_t2_b.font.size = Pt(14)
+p_t2_b.font.color.rgb = COLOR_SLATE
+p_t2_b.alignment = PP_ALIGN.CENTER
+
+# Thẻ 3: Giai Đoạn Thai
+tile3 = slide6.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.9), tile_top, tile_width, tile_height)
+tile3.fill.solid()
+tile3.fill.fore_color.rgb = COLOR_WHITE
+tile3.line.color.rgb = COLOR_ROSE
+tile3.line.width = Pt(2)
+tf_t3 = tile3.text_frame
+tf_t3.word_wrap = True
+tf_t3.margin_left = tf_t3.margin_right = tf_t3.margin_top = Inches(0.3)
+p_t3_icon = tf_t3.paragraphs[0]
+p_t3_icon.text = "🚼"
+p_t3_icon.font.size = Pt(36)
+p_t3_icon.alignment = PP_ALIGN.CENTER
+p_t3_icon.space_after = Pt(14)
+p_t3_h = tf_t3.add_paragraph()
+p_t3_h.text = "Giai Đoạn Thai"
+p_t3_h.font.name = FONT_TITLE
+p_t3_h.font.size = Pt(18)
+p_t3_h.font.bold = True
+p_t3_h.font.color.rgb = COLOR_NAVY
+p_t3_h.alignment = PP_ALIGN.CENTER
+p_t3_h.space_after = Pt(10)
+p_t3_b = tf_t3.add_paragraph()
+p_t3_b.text = "Từ tuần 9 - tuần 40:\nSự tăng trưởng thần tốc về kích thước và khối lượng. Hoàn thiện chức năng hô hấp, phản xạ tự nhiên."
+p_t3_b.font.name = FONT_BODY
+p_t3_b.font.size = Pt(14)
+p_t3_b.font.color.rgb = COLOR_SLATE
+p_t3_b.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 7: HIGHLIGHT NUMBERS (Mốc nhạy cảm đầu đời)
+# ---------------------------------------------------------------------------
+slide7 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide7, COLOR_CREAM)
+add_header(slide7, "Mốc Nhạy Cảm Đầu Đời")
+
+# Cột số lớn nổi bật (Trái)
+num_box = slide7.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(4.5), Inches(4.5))
+tf_num = num_box.text_frame
+tf_num.word_wrap = True
+p_num = tf_num.paragraphs[0]
+p_num.text = "56"
+p_num.font.name = FONT_TITLE
+p_num.font.size = Pt(130)
+p_num.font.bold = True
+p_num.font.color.rgb = COLOR_ROSE
+p_num.alignment = PP_ALIGN.CENTER
+p_num_lbl = tf_num.add_paragraph()
+p_num_lbl.text = "NGÀY PHÁT TRIỂN ĐẦU TIÊN"
+p_num_lbl.font.name = FONT_BODY
+p_num_lbl.font.size = Pt(16)
+p_num_lbl.font.bold = True
+p_num_lbl.font.color.rgb = COLOR_NAVY
+p_num_lbl.alignment = PP_ALIGN.CENTER
+
+# Cột nội dung chi tiết giải thích (Phải)
+desc_box = slide7.shapes.add_textbox(Inches(5.6), Inches(2.2), Inches(6.8), Inches(4.0))
+tf_desc = desc_box.text_frame
+tf_desc.word_wrap = True
+
+p_desc_h = tf_desc.paragraphs[0]
+p_desc_h.text = "Thời kỳ vàng dễ bị tổn thương nhất?"
+p_desc_h.font.name = FONT_TITLE
+p_desc_h.font.size = Pt(26)
+p_desc_h.font.bold = True
+p_desc_h.font.color.rgb = COLOR_NAVY
+p_desc_h.space_after = Pt(16)
+
+p_desc_b1 = tf_desc.add_paragraph()
+p_desc_b1.text = "Trong 8 tuần đầu đời (tương ứng 56 ngày), phôi thai tiến hành đặt móng kiến thiết các bộ phận quan trọng nhất của cơ thể."
+p_desc_b1.font.name = FONT_BODY
+p_desc_b1.font.size = Pt(16)
+p_desc_b1.font.color.rgb = COLOR_SLATE
+p_desc_b1.space_after = Pt(12)
+
+p_desc_b2 = tf_desc.add_paragraph()
+p_desc_b2.text = "Sự tác động từ chất độc, virus hay phóng xạ ngoài môi trường trong giai đoạn đặc biệt nhạy cảm này mang rủi ro rất cao dẫn tới các dị tật bẩm sinh không thể đảo ngược."
+p_desc_b2.font.name = FONT_BODY
+p_desc_b2.font.size = Pt(16)
+p_desc_b2.font.bold = True
+p_desc_b2.font.color.rgb = COLOR_ROSE
+
+# ---------------------------------------------------------------------------
+# SLIDE 8: DATA TABLE (Bảng cột mốc tam cá nguyệt)
+# ---------------------------------------------------------------------------
+slide8 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide8, COLOR_CREAM)
+add_header(slide8, "Các Cột Mốc Tam Cá Nguyệt")
+
+# Tạo bảng dữ liệu
+rows = 4
+cols = 3
+left = Inches(0.8)
+top = Inches(2.0)
+width = Inches(11.7)
+height = Inches(4.5)
+
+table_shape = slide8.shapes.add_table(rows, cols, left, top, width, height)
+table = table_shape.table
+
+# Đặt chiều rộng các cột
+table.columns[0].width = Inches(2.6) # Cột giai đoạn
+table.columns[1].width = Inches(2.2) # Cột mốc thời gian
+table.columns[2].width = Inches(6.9) # Cột đặc điểm chính
+
+# Tiêu đề bảng (Header)
+headers = ["Giai Đoạn", "Mốc Thời Gian", "Đặc Điểm Phát Triển Chính"]
+for c, header in enumerate(headers):
+    cell = table.cell(0, c)
+    cell.text = header
+    cell.fill.solid()
+    cell.fill.fore_color.rgb = COLOR_NAVY
+    p = cell.text_frame.paragraphs[0]
+    p.font.name = FONT_TITLE
+    p.font.size = Pt(16)
+    p.font.bold = True
+    p.font.color.rgb = COLOR_CREAM
+    p.alignment = PP_ALIGN.LEFT
+
+# Nội dung dữ liệu bảng
+data = [
+    ["Tam cá nguyệt thứ 1", "Tuần 1 - Tuần 13", "Bắt đầu hình thành tim thai đập từ ngày thứ 21, phân hóa giới tính, kiến tạo ống thần kinh, mắt, tay chân cơ bản."],
+    ["Tam cá nguyệt thứ 2", "Tuần 14 - Tuần 27", "Hệ xương khớp cứng cáp, thai bắt đầu máy đạp chủ động. Hệ thính giác hoạt động, bé nghe thấy mẹ nói chuyện."],
+    ["Tam cá nguyệt thứ 3", "Tuần 28 - Tuần 40", "Não bộ tăng tốc phát triển, tích trữ chất mỡ ấm dưới da. Bé chuyển dịch tư thế đầu thuận xuống chuẩn bị sinh nở."]
+]
+
+for r, row_data in enumerate(data, start=1):
+    for c, text in enumerate(row_data):
+        cell = table.cell(r, c)
+        cell.text = text
+        cell.fill.solid()
+        if r % 2 == 0:
+            cell.fill.fore_color.rgb = RGBColor(241, 245, 249) # Đổi màu dòng xen kẽ
+        else:
+            cell.fill.fore_color.rgb = COLOR_WHITE
+        p = cell.text_frame.paragraphs[0]
+        p.font.name = FONT_BODY
+        p.font.size = Pt(14)
+        p.font.color.rgb = COLOR_SLATE
+        if c == 0:
+            p.font.bold = True
+            p.font.color.rgb = COLOR_NAVY
+
+# ---------------------------------------------------------------------------
+# SLIDE 9: TIMELINE GRAPH (Dòng thời gian sự kiện phát triển)
+# ---------------------------------------------------------------------------
+slide9 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide9, COLOR_CREAM)
+add_header(slide9, "Các Cột Mốc Phát Triển Chính")
+
+# Dòng kẻ ngang chính của Timeline
+line = slide9.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.8), Inches(4.0), Inches(11.73), Inches(0.08))
+line.fill.solid()
+line.fill.fore_color.rgb = COLOR_NAVY
+line.line.fill.background()
+
+# Thêm 4 cột mốc thời gian
+timeline_events = [
+    {"tuần": "Tuần 4", "desc": "Ống thần kinh chính thức khép kín hoàn toàn. Quả tim bé nhỏ co bóp nhịp đập đầu tiên giúp máu tuần hoàn.", "top_align": True},
+    {"tuần": "Tuần 12", "desc": "Gương mặt hoàn tất cấu trúc cơ bản rõ rệt. Bé bắt đầu tập phản xạ nuốt nước ối một cách tự nhiên.", "top_align": False},
+    {"tuần": "Tuần 24", "desc": "Tế bào phổi tự sản sinh ra hoạt chất surfactant. Thai nhi phản xạ chuyển động nghe được âm thanh.", "top_align": True},
+    {"tuần": "Tuần 38+", "desc": "Tất cả các cơ quan sinh học trưởng thành hoàn chỉnh. Thai nhi sẵn sàng để thực hiện ca sinh tự nhiên.", "top_align": False}
+]
+
+step_width = Inches(2.93)
+start_left = Inches(0.8)
+
+for idx, ev in enumerate(timeline_events):
+    x_pos = start_left + (idx * step_width) + Inches(0.3)
+    
+    # Nút tròn điểm mốc trên đường kẻ ngang
+    dot = slide9.shapes.add_shape(MSO_SHAPE.OVAL, x_pos + Inches(0.8), Inches(3.85), Inches(0.38), Inches(0.38))
+    dot.fill.solid()
+    dot.fill.fore_color.rgb = COLOR_ROSE
+    dot.line.color.rgb = COLOR_WHITE
+    dot.line.width = Pt(2)
+    
+    # Khung hộp văn bản phía trên hoặc phía dưới
+    y_pos = Inches(1.8) if ev["top_align"] else Inches(4.4)
+    box = slide9.shapes.add_textbox(x_pos, y_pos, Inches(2.5), Inches(2.0))
+    tf_ev = box.text_frame
+    tf_ev.word_wrap = True
+    
+    p_week = tf_ev.paragraphs[0]
+    p_week.text = ev["tuần"]
+    p_week.font.name = FONT_TITLE
+    p_week.font.size = Pt(20)
+    p_week.font.bold = True
+    p_week.font.color.rgb = COLOR_ROSE
+    p_week.alignment = PP_ALIGN.CENTER
+    p_week.space_after = Pt(6)
+    
+    p_desc = tf_ev.add_paragraph()
+    p_desc.text = ev["desc"]
+    p_desc.font.name = FONT_BODY
+    p_desc.font.size = Pt(13)
+    p_desc.font.color.rgb = COLOR_SLATE
+    p_desc.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 10: BLEED IMAGE (Chuẩn bị sinh)
+# ---------------------------------------------------------------------------
+slide10 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide10, COLOR_CREAM)
+
+# Thiết kế theo dạng Bleed Image: Trái là văn bản, Phải là một tấm hình lớn tràn cạnh
+left_box = slide10.shapes.add_textbox(Inches(0.8), Inches(1.2), Inches(5.8), Inches(5.2))
+tf_l = left_box.text_frame
+tf_l.word_wrap = True
+
+p_lh = tf_l.paragraphs[0]
+p_lh.text = "Sẵn Sàng Cho Cuộc Đời Mới"
+p_lh.font.name = FONT_TITLE
+p_lh.font.size = Pt(38)
+p_lh.font.bold = True
+p_lh.font.color.rgb = COLOR_NAVY
+p_lh.space_after = Pt(24)
+
+p_lb1 = tf_l.add_paragraph()
+p_lb1.text = "Đến cuối tuần thứ 40, thai nhi xoay chuyển cơ thể định vị ngôi thuận (đầu hướng xuống dưới) để tạo đà đi ra thuận lợi qua cổ tử cung mẹ."
+p_lb1.font.name = FONT_BODY
+p_lb1.font.size = Pt(16)
+p_lb1.font.color.rgb = COLOR_SLATE
+p_lb1.space_after = Pt(14)
+
+p_lb2 = tf_l.add_paragraph()
+p_lb2.text = "Lúc này, bé nhận được số lượng lớn kháng thể IgG truyền tiếp từ mẹ hỗ trợ xây dựng lá chắn miễn dịch sơ khai đầu đời khỏe mạnh."
+p_lb2.font.name = FONT_BODY
+p_lb2.font.size = Pt(16)
+p_lb2.font.color.rgb = COLOR_SLATE
+p_lb2.space_after = Pt(24)
+
+# Thêm hộp số liệu thông số em bé đủ tháng
+stat_box = slide10.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(4.8), Inches(5.0), Inches(1.5))
+stat_box.fill.solid()
+stat_box.fill.fore_color.rgb = COLOR_WHITE
+stat_box.line.color.rgb = COLOR_ROSE
+tf_stat = stat_box.text_frame
+tf_stat.word_wrap = True
+tf_stat.margin_left = tf_stat.margin_top = Inches(0.25)
+p_st1 = tf_stat.paragraphs[0]
+p_st1.text = "•  Cân nặng lý tưởng: 3.0 - 3.5 kg"
+p_st1.font.name = FONT_BODY
+p_st1.font.size = Pt(15)
+p_st1.font.bold = True
+p_st1.font.color.rgb = COLOR_NAVY
+p_st1.space_after = Pt(6)
+p_st2 = tf_stat.add_paragraph()
+p_st2.text = "•  Chiều dài trung bình: 48 - 52 cm"
+p_st2.font.name = FONT_BODY
+p_st2.font.size = Pt(15)
+p_st2.font.bold = True
+p_st2.font.color.rgb = COLOR_NAVY
+
+# Ảnh to tràn mép bên phải
+right_img = slide10.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(7.0), Inches(0), Inches(6.33), Inches(7.5))
+right_img.fill.solid()
+right_img.fill.fore_color.rgb = RGBColor(241, 245, 249)
+right_img.line.fill.background()
+tf_rimg = right_img.text_frame
+p_rimg = tf_rimg.paragraphs[0]
+p_rimg.text = "[Khung ảnh minh họa tràn viền:\nThai nhi đủ tháng chuẩn bị chào đời]"
+p_rimg.font.name = FONT_BODY
+p_rimg.font.size = Pt(16)
+p_rimg.font.color.rgb = COLOR_NAVY
+p_rimg.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# SLIDE 11: Q&A / THANK YOU (Slide kết thúc)
+# ---------------------------------------------------------------------------
+slide11 = prs.slides.add_slide(slide_layout)
+set_slide_background(slide11, COLOR_NAVY)
+
+end_box = slide11.shapes.add_textbox(Inches(1.0), Inches(1.8), Inches(11.33), Inches(4.5))
+tf_end = end_box.text_frame
+tf_end.word_wrap = True
+
+# Biểu tượng nhỏ xinh
+p_end_icon = tf_end.paragraphs[0]
+p_end_icon.text = "👶"
+p_end_icon.font.size = Pt(54)
+p_end_icon.alignment = PP_ALIGN.CENTER
+p_end_icon.space_after = Pt(18)
+
+p_end_thx = tf_end.add_paragraph()
+p_end_thx.text = "Xin Trân Trọng Cảm Ơn"
+p_end_thx.font.name = FONT_TITLE
+p_end_thx.font.size = Pt(44)
+p_end_thx.font.bold = True
+p_end_thx.font.color.rgb = COLOR_CREAM
+p_end_thx.alignment = PP_ALIGN.CENTER
+p_end_thx.space_after = Pt(10)
+
+p_end_sub = tf_end.add_paragraph()
+p_end_sub.text = "Rất mong nhận được sự thảo luận và đóng góp ý kiến từ thầy cô và quý vị bạn học."
+p_end_sub.font.name = FONT_BODY
+p_end_sub.font.size = Pt(18)
+p_end_sub.font.color.rgb = RGBColor(203, 213, 225)
+p_end_sub.alignment = PP_ALIGN.CENTER
+p_end_sub.space_after = Pt(40)
+
+# Thông tin liên hệ học thuật giả định chân thực
+p_contact = tf_end.add_paragraph()
+p_contact.text = "✉️ biology.presentation@edu.vn    |    🌐 www.hanhtrinhsungsong.vn"
+p_contact.font.name = FONT_BODY
+p_contact.font.size = Pt(14)
+p_contact.font.color.rgb = COLOR_ROSE
+p_contact.alignment = PP_ALIGN.CENTER
+
+# ---------------------------------------------------------------------------
+# LƯU FILE PRESENTATION THÀNH PHẨM
+# ---------------------------------------------------------------------------
+prs.save("fertilization_fetal_development.pptx")
+print("Tạo file PowerPoint 'fertilization_fetal_development.pptx' thành công!")
+```eof
+
+### Cách thức tạo file PowerPoint (`.pptx`) từ đoạn mã trên:
+
+Để chạy đoạn mã Python này và tạo trực tiếp ra tệp PowerPoint trên máy tính, bạn chỉ cần thực hiện 3 bước đơn giản sau:
+
+1. **Cài đặt thư viện thiết kế PowerPoint (`python-pptx`)**:
+   Mở terminal hoặc cửa sổ Command Prompt (CMD) trên máy tính của bạn và nhập lệnh cài đặt:
+   
+```bash
+   pip install python-pptx
